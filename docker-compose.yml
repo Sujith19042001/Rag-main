@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: rag_api
+    ports:
+      - "8000:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+    volumes:
+      - .:/app
+    networks:
+      - rag-net
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: rag_web
+    ports:
+      - "8501:8501"
+    environment:
+      - API_URL=http://api:8000/ask
+    depends_on:
+      - api
+    volumes:
+      - .:/app
+    networks:
+      - rag-net
+
+networks:
+  rag-net:
